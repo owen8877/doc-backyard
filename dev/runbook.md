@@ -27,6 +27,11 @@
 2. 如果线上仍显示 `Hello world`，核对构建日志和当前部署版本。Build command 为空时，直接跑 Wrangler 不会生成 `dist`。补上 `npm run build` 后，重试对应的合并提交。
 3. 构建成功后检查线上 HTML、CSS 和 JS 请求均返回 `200`，再在页面上试一次搜索或分类筛选。
 
+### PR 预览失败
+
+1. 从失败的 PR 打开对应的 Cloudflare Preview，核对预览分支和提交。预览的 Build command 也要设为 `npm run build`，Preview command 为 `npx wrangler preview`。如果日志提示缺少 `previews`，在该分支的 `kitchen-recipes/wrangler.jsonc` 加上 `"previews": {}`。生产 Build command 和预览的设置分别保存。
+2. 更新预览默认值后，也检查已经创建的 PR 预览。旧预览保留创建时的设置。推送修正后的提交，或在预览页面重试对应提交。确认日志出现 `Built 18 recipes.` 和构建成功，再登录 Cloudflare Access 打开预览菜谱页。
+
 ## 本地 CLI 授权
 
 在本机用 Cloudflare 官方 CLI 建立命名 profile，在浏览器完成 OAuth 授权。
