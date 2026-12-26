@@ -16,14 +16,22 @@ npm run preview
 ## 新增食谱
 编辑 `content/recipes.md`，在索引表补一行，添加对应 `## NN｜菜名` 小节。保持编号唯一；区分原方、估算和可选项，保留来源链接。更改后运行测试及构建。构建会检查索引与食谱编号一致。
 
-## Cloudflare Workers（推荐 Git 集成）
-1. 本项目位于公开仓库 `owen8877/doc-backyard` 的 `kitchen-recipes/` 子目录，生产分支为 `master`。
-2. Cloudflare 控制台 > Workers & Pages > Create application > Import a repository / Connect to Git。
-3. 授权 GitHub App 仅访问本仓库，选择 `master` 为生产分支。Worker 名称设为 `kitchen-recipes`（如改名，同步修改 wrangler.jsonc）。
-4. Build command: `npm run build`；Deploy command: `npx wrangler deploy`；Root directory: `kitchen-recipes`。Build watch paths 建议仅包括 `kitchen-recipes/**`。
-5. 确认构建成功并打开控制台实际给出的 workers.dev 地址。后续合并 PR 到 master 自动构建部署。
+## Cloudflare Workers（Git 集成）
 
-手动部署备选：`npm run build && npx wrangler deploy`，按 Wrangler 提示登录自己的 Cloudflare 账户。
+打开 Cloudflare 控制台中的现有 Worker `doc-backyard`，在 Settings → Builds 核对以下设置。如果尚未连接 Git，在同一页连接仓库。
+
+| 设置 | 值 |
+| --- | --- |
+| Git repository | `owen8877/doc-backyard` |
+| Production branch | `master` |
+| Root directory | `kitchen-recipes` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Build watch paths（可选） | `kitchen-recipes/**` |
+
+构建将 HTML、CSS 和 JS 写到 `dist/kitchen-recipes/`。Wrangler 上传整个 `dist/`，因此食谱入口为 [厨房小试牛刀](https://doc-backyard.xdroid.workers.dev/kitchen-recipes/)。带和不带末尾斜杠的食谱链接都可访问。
+
+手动合并 PR 后，在 Deployments → View Build History 核对 `master` 上的合并提交是否成功部署，然后打开食谱入口并确认搜索和分类筛选可以使用。若仍显示 `Hello world`，检查生产部署对应的提交及构建日志。
 官方文档：https://developers.cloudflare.com/workers/static-assets/get-started/ 和 https://developers.cloudflare.com/workers/ci-cd/builds/configuration/
 
 ## 公开边界
