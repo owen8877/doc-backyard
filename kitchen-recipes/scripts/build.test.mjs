@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import {parse,inline,build} from './build.mjs';
 test('all indexed recipes parse without dropped text',()=>{
  const md=fs.readFileSync(new URL('../content/recipes.md',import.meta.url),'utf8');
- const {recipes}=parse(md);
+ const {recipes, notes}=parse(md);
+ assert.deepEqual(parse(md.replace(/\r?\n/g, '\r\n')), {recipes, notes});
  assert.ok(recipes.length >= 18);
  assert.equal(recipes[0].id,'01');
  assert.equal(recipes.find(r=>r.id==='18').title,'预制番茄麻辣烫汤底');
@@ -14,9 +15,14 @@ test('HTML escaping and source links',()=>{
  assert.equal(inline('<script>'),'&lt;script&gt;');
  assert.match(inline('[原链接](https://example.com)'),/rel="noopener noreferrer"/);
 });
-test('static output contains every recipe and notes',()=>{
+test('static output contains every recipe and its assets under /kitchen-recipes/',()=>{
  build();
- const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+ const site = new URL('../dist/kitchen-recipes/', import.meta.url);
+ const html = fs.readFileSync(new URL('index.html', site), 'utf8');
+ for (const file of ['style.css', 'app.js']) {
+   assert.ok(html.includes(`"./${file}"`));
+   assert.ok(fs.statSync(new URL(file, site)).isFile());
+ }
  const {recipes}=parse(fs.readFileSync(new URL("../content/recipes.md",import.meta.url),"utf8"));
  assert.equal((html.match(/class="recipe" id=/g)||[]).length,recipes.length);
  assert.match(html,/合并采购清单/);
