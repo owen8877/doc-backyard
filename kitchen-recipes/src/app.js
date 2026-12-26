@@ -22,5 +22,17 @@ document.querySelectorAll('.select-recipe').forEach(b=>b.onclick=()=>{const id=b
 $('#toggle-details').onclick=()=>{const ds=details(),open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);update()};
 $('#clear-plan').onclick=()=>{selected.clear();selectedOnly=false;update()};
 $('#copy-plan').onclick=async()=>{const text=cards.filter(c=>selected.has(c.id.slice(7))).map(c=>c.querySelector('h2').textContent+'｜'+c.querySelector('.meta').textContent+'\n'+[...c.querySelector('.recipe-body').querySelectorAll('p,li')].map(x=>x.textContent).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(text);$('#copy-status').textContent='已复制所选食谱。'}catch{$('#copy-status').textContent='复制失败，请手动选中食谱文字。'}};
+function showLastRecipe() {
+  const link = $('#continue-recipe');
+  let lastId;
+  try { lastId = localStorage.getItem('kitchen-last-recipe'); } catch {}
+  const card = cards.find(card => card.id === 'recipe-' + lastId);
+  link.hidden = !card;
+  if (!card) return;
+  const recipe = card.querySelector('h2 a');
+  link.href = recipe.href;
+  link.textContent = '继续查看 · ' + recipe.textContent;
+}
+window.addEventListener('pageshow', showLastRecipe);
 function openHash(){const c=cards.find(c=>'#'+c.id===location.hash);if(c){c.querySelector('details').open=true;}}
 window.addEventListener('hashchange',openHash);openHash();update();
