@@ -38,11 +38,34 @@ function markdown(lines){
   }
   return html+(list?'</ul>':'')+(table?'</tbody></table></div>':'');
 }
+function recipePage(template, recipe, body) {
+  const fields = {
+    ID: esc(recipe.id),
+    TITLE: esc(recipe.title),
+    CATEGORY: esc(recipe.category),
+    META: esc(`${recipe.serving} · ${recipe.prep}`),
+    BODY: body,
+  };
+  return template.replace(/<!--(ID|TITLE|CATEGORY|META|BODY)-->/g, (_, field) => fields[field]);
+}
 export function build(){
   const md=fs.readFileSync(path.join(root,'content/recipes.md'),'utf8');
   const {recipes,notes}=parse(md);
   const categories=[...new Set(recipes.map(r=>r.category))];
-  const cards=recipes.map(r=>'<article class="recipe" id="recipe-'+esc(r.id)+'" data-category="'+esc(r.category)+'" data-search="'+esc([r.title,r.category,...r.body].join(' '))+'"><div class="recipe-top"><span class="category">'+esc(r.category)+'</span><button class="select-recipe" type="button" aria-pressed="false" aria-label="选择'+esc(r.title)+'" data-id="'+esc(r.id)+'">＋ 备餐</button></div><h2><a href="#recipe-'+esc(r.id)+'">'+esc(r.title)+'</a></h2><p class="meta">'+esc(r.serving)+' · '+esc(r.prep)+'</p><details><summary>食材与做法</summary><div class="recipe-body">'+markdown(r.body)+'</div></details></article>').join('');
+  const recipeBodies = recipes.map(recipe => ({ recipe, body: markdown(recipe.body) }));
+  const cards = recipeBodies.map(({ recipe, body }) => {
+    const id = esc(recipe.id);
+    const title = esc(recipe.title);
+    const search = esc([recipe.title, recipe.category, ...recipe.body].join(' '));
+    return `<article class="recipe" id="recipe-${id}" data-category="${esc(recipe.category)}" data-search="${search}">
+      <div class="recipe-top"><span class="category">${esc(recipe.category)}</span>
+        <button class="select-recipe" type="button" aria-pressed="false" aria-label="选择${title}" data-id="${id}">＋ 备餐</button>
+      </div>
+      <h2><a href="./recipes/${id}/">${title}</a></h2>
+      <p class="meta">${esc(recipe.serving)} · ${esc(recipe.prep)}</p>
+      <details><summary>食材与做法</summary><div class="recipe-body">${body}</div></details>
+    </article>`;
+  }).join('');
   const extras=notes.map(s=>{let [head,...lines]=s.trim().split('\n');return '<details class="note"><summary>'+esc(head)+'</summary>'+markdown(lines)+'</details>'}).join('');
   const template=fs.readFileSync(path.join(root,'src/index.html'),'utf8');
   const output=template.replace('<!--COUNT-->',String(recipes.length)).replace('<!--FILTERS-->',categories.map(c=>'<button type="button" class="filter" data-filter="'+esc(c)+'" aria-pressed="false">'+esc(c)+'</button>').join('')).replace('<!--CARDS-->',cards).replace('<!--NOTES-->',extras);
@@ -51,7 +74,16 @@ export function build(){
   fs.rmSync(dist, { recursive: true, force: true });
   fs.mkdirSync(site, { recursive: true });
   fs.writeFileSync(path.join(site, 'index.html'), output);
-  for (const file of ['style.css', 'app.js']) {
+  const recipeTemplate = fs.readFileSync(path.join(root, 'src/recipe.html'), 'utf8');
+  for (const { recipe, body } of recipeBodies) {
+    const directory = path.join(site, 'recipes', recipe.id);
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, 'index.html'), recipePage(recipeTemplate, recipe, body));
+  }
+  for (const file of [
+    'style.css', 'app.js', 'recipe.js', 'manifest.webmanifest',
+    'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
+  ]) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(site, file));
   }
   console.log('Built '+recipes.length+' recipes.');

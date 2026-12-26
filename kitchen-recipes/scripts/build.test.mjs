@@ -25,6 +25,21 @@ test('static output contains every recipe and its assets under /kitchen-recipes/
  }
  const {recipes}=parse(fs.readFileSync(new URL("../content/recipes.md",import.meta.url),"utf8"));
  assert.equal((html.match(/class="recipe" id=/g)||[]).length,recipes.length);
+ for (const { id, title } of recipes) {
+   assert.ok(html.includes(`href="./recipes/${id}/"`));
+   const detail = fs.readFileSync(new URL(`recipes/${id}/index.html`, site), 'utf8');
+   assert.ok(detail.includes(`<h1 id="recipe-title">${inline(title)}</h1>`));
+   assert.ok(detail.includes(`href="../../#recipe-${id}"`));
+   assert.match(detail, /class="recipe-body"/);
+   assert.ok(!detail.includes('<!--BODY-->'));
+ }
+ const manifest = JSON.parse(fs.readFileSync(new URL('manifest.webmanifest', site), 'utf8'));
+ assert.equal(manifest.display, 'standalone');
+ assert.equal(manifest.start_url, './');
+ assert.equal(manifest.scope, './');
+ for (const file of ['apple-touch-icon.png', 'recipe.js', ...manifest.icons.map(icon => icon.src)]) {
+   assert.ok(fs.statSync(new URL(file, site)).isFile());
+ }
  assert.match(html,/合并采购清单/);
  assert.match(html,/吉利丁片5g/);
  assert.ok(!html.includes('<!--CARDS-->'));
