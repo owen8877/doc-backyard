@@ -82,7 +82,7 @@ export function build(){
   }
   for (const file of [
     'style.css', 'app.js', 'recipe.js', 'manifest.webmanifest',
-    'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
+    'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   ]) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(site, file));
   }

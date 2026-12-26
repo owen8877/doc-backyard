@@ -30,6 +30,7 @@ test('static output contains every recipe and its assets under /kitchen-recipes/
    const detail = fs.readFileSync(new URL(`recipes/${id}/index.html`, site), 'utf8');
    assert.ok(detail.includes(`<h1 id="recipe-title">${inline(title)}</h1>`));
    assert.ok(detail.includes(`href="../../#recipe-${id}"`));
+   assert.ok(detail.includes('href="../../favicon.svg"'));
    assert.match(detail, /class="recipe-body"/);
    assert.ok(!detail.includes('<!--BODY-->'));
  }
@@ -37,7 +38,8 @@ test('static output contains every recipe and its assets under /kitchen-recipes/
  assert.equal(manifest.display, 'standalone');
  assert.equal(manifest.start_url, './');
  assert.equal(manifest.scope, './');
- for (const file of ['apple-touch-icon.png', 'recipe.js', ...manifest.icons.map(icon => icon.src)]) {
+ assert.ok(html.includes('href="./favicon.svg"'));
+ for (const file of ['favicon.svg', 'apple-touch-icon.png', 'recipe.js', ...manifest.icons.map(icon => icon.src)]) {
    assert.ok(fs.statSync(new URL(file, site)).isFile());
  }
  assert.match(html,/合并采购清单/);
