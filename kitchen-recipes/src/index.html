@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f4ed"><meta name="description" content="家常料理、饮品、甜点与备餐食谱"><title>厨房小试牛刀 · 食谱库</title><link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script></head>
+<body>
+<header class="masthead"><div class="shell"><a class="brand" href="./">厨房小试牛刀</a><nav><a href="#recipes">食谱</a><a href="#notes">备餐笔记</a></nav></div></header>
+<main class="shell">
+<section class="hero"><div><p class="eyebrow">家庭食谱库</p><h1>今天做什么？</h1><p class="intro">从一杯茶、一碗汤，到周末备餐。</p></div><div class="count"><span><!--COUNT--></span> 道食谱</div></section>
+<section id="recipes" aria-label="食谱目录">
+<div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索菜名、食材…" aria-label="搜索食谱"></label><button type="button" id="selected-only" aria-pressed="false">备餐清单 <span id="selection-count">0</span></button></div>
+<div class="filters" aria-label="类别筛选"><button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button><!--FILTERS--></div>
+<div class="results-bar"><p id="result-count" aria-live="polite"></p><button id="toggle-details" type="button">展开全部</button></div>
+<div class="recipes"><!--CARDS--></div><p id="empty" hidden>没有符合条件的食谱。</p>
+<section id="meal-plan" hidden><div class="plan-title"><h2>本次备餐</h2><button id="clear-plan" type="button">清空</button></div><p>按所选食谱查看原始食材与份量。</p><ul id="plan-list"></ul><button id="copy-plan" type="button">复制所选食谱与用料</button><p id="copy-status" role="status"></p></section>
+</section>
+<section id="notes"><h2>备餐笔记</h2><!--NOTES--></section>
+</main>
+<footer class="shell">厨房小试牛刀 · 食谱持续更新</footer>
+</body></html>
